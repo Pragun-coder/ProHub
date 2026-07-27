@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProHub — Brain Gym for Students</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root{
+  --board:#1e3a2f;
+  --board-dark:#152922;
+  --board-light:#26473a;
+  --chalk:#f4f1e8;
+  --chalk-dim:#c9c4b3;
+  --yellow:#f2d675;
+  --coral:#e8825f;
+  --blue:#8fcada;
+  --wood:#5c3d28;
+  --wood-dark:#3c2818;
+  --font-display:'Caveat',cursive;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:var(--font-body);
+  color:var(--chalk);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.035), transparent 40%),
+    radial-gradient(circle at 82% 65%, rgba(255,255,255,.03), transparent 38%),
+    radial-gradient(circle at 45% 92%, rgba(255,255,255,.025), transparent 42%),
+    var(--board);
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+}
+
+/* ---------- Name gate ---------- */
+#name-gate{
+  position:fixed; inset:0; z-index:150;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--board);
+  padding:20px;
+}
+.gate-card{
+  background:var(--board-light);
+  border:3px dashed var(--yellow);
+  border-radius:18px 10px 20px 12px;
+  padding:44px 32px;
+  text-align:center;
+  max-width:380px; width:100%;
+}
+.gate-card .gate-icon{font-size:2.4rem;}
+.gate-card h1{font-family:var(--font-display); font-size:2.8rem; margin:6px 0 2px; color:var(--chalk);}
+.gate-card p{font-family:var(--font-body); font-size:.88rem; color:var(--chalk-dim); margin:0 0 22px;}
+#name-input{
+  width:100%; padding:13px 14px; border-radius:8px;
+  border:2px solid rgba(244,241,232,.3); background:rgba(0,0,0,.22);
+  color:var(--chalk); font-family:var(--font-mono); font-size:1rem;
+  text-align:center; margin-bottom:10px; outline:none;
+}
+#name-input:focus{border-color:var(--yellow);}
+.gate-msg{min-height:1.3em; font-size:.82rem; color:var(--coral); margin-bottom:10px; font-family:var(--font-body);}
+
+/* ---------- Profile bar ---------- */
+.profile-bar{
+  margin-top:14px; font-family:var(--font-mono); font-size:.72rem;
+  letter-spacing:.03em; color:var(--chalk-dim); display:flex;
+  align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
+}
+.profile-bar strong{color:var(--yellow); font-family:var(--font-body); letter-spacing:0;}
+.profile-bar .btn{padding:5px 12px; font-size:.65rem;}
+
+/* ---------- Confetti ---------- */
+#confetti-layer{position:fixed; inset:0; pointer-events:none; z-index:200; overflow:hidden;}
+.confetti-piece{position:absolute; top:-30px; animation:confettiFall 1.3s ease-in forwards;}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg); opacity:1;}
+  100%{transform:translateY(105vh) rotate(360deg); opacity:0;}
+}
+
+/* ---------- Layout ---------- */
+header.site-head{
+  border-top:10px solid var(--wood);
+  border-bottom:6px solid var(--wood-dark);
+  padding:34px 20px 26px;
+  text-align:center;
+  background:linear-gradient(180deg, rgba(0,0,0,.08), transparent 60%);
+}
+header.site-head h1{
+  font-family:var(--font-display);
+  font-size:4rem;
+  margin:0;
+  color:var(--chalk);
+  text-shadow:0 0 14px rgba(244,241,232,.18), 0 0 2px rgba(244,241,232,.4);
+}
+header.site-head .tagline{
+  font-family:var(--font-mono);
+  font-size:.75rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--blue);
+  margin-top:4px;
+}
+
+main{padding-bottom:60px;}
+
+.view{display:none;}
+.view.active{display:block; animation:viewIn .4s ease;}
+@keyframes viewIn{
+  from{opacity:0; transform:translateY(16px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* ---------- Home grid ---------- */
+.home-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(230px,1fr));
+  gap:22px;
+  max-width:1180px;
+  margin:34px auto;
+  padding:0 26px;
+}
+.card{
+  position:relative;
+  background:rgba(244,241,232,.045);
+  border:2px dashed rgba(244,241,232,.32);
+  border-radius:16px 8px 18px 10px;
+  padding:24px 22px 20px;
+  cursor:pointer;
+  opacity:0;
+  animation:cardIn .45s ease forwards;
+  transition:transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+@keyframes cardIn{
+  from{opacity:0; transform:translateY(14px) scale(.96);}
+  to{opacity:1; transform:translateY(0) scale(1);}
+}
+.card:nth-child(odd){transform:rotate(-.6deg);}
+.card:nth-child(even){transform:rotate(.5deg);}
+.card:hover{transform:scale(1.035) rotate(0deg); background:rgba(244,241,232,.09); border-color:var(--yellow); box-shadow:0 10px 26px rgba(0,0,0,.25);}
+.card:active{transform:scale(.99) rotate(0deg);}
+.card .icon{font-size:2.3rem; line-height:1; transition:transform .2s ease;}
+.card:hover .icon{transform:scale(1.15) rotate(-6deg);}
+.card h3{font-family:var(--font-display); font-size:1.8rem; color:var(--yellow); margin:.25rem 0 .3rem;}
+.card p{font-size:.83rem; color:var(--chalk-dim); line-height:1.45; margin:0;}
+.card .best{
+  position:absolute; top:14px; right:14px;
+  font-family:var(--font-mono); font-size:.68rem;
+  background:rgba(0,0,0,.28); color:var(--blue);
+  padding:3px 9px; border-radius:20px; white-space:nowrap;
+}
+
+/* ---------- Game view shell ---------- */
+.game-view{max-width:900px; margin:0 auto; padding:26px 22px 70px;}
+.game-header{
+  display:flex; align-items:baseline; justify-content:space-between;
+  flex-wrap:wrap; gap:10px; margin-bottom:18px;
+  border-bottom:2px dashed rgba(244,241,232,.25);
+  padding-bottom:14px;
+}
+.game-header h2{font-family:var(--font-display); font-size:2.3rem; color:var(--chalk); margin:0;}
+.game-body{text-align:center;}
+
+.stats{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px;}
+.stat-chip{
+  font-family:var(--font-mono); font-size:.8rem; color:var(--blue);
+  background:rgba(0,0,0,.25); padding:6px 13px; border-radius:8px;
+  transition:transform .15s ease;
+}
+
+.msg{min-height:1.5em; margin:14px 0; font-size:.95rem; color:var(--coral); font-family:var(--font-body); transition:opacity .2s ease;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.05em;
+  font-size:.78rem; padding:10px 18px; border-radius:8px;
+  border:2px solid rgba(244,241,232,.4); background:transparent; color:var(--chalk);
+  cursor:pointer; transition:background .15s, color .15s, border-color .15s, transform .1s;
+}
+.btn:hover{background:rgba(244,241,232,.1);}
+.btn:active{transform:scale(.94);}
+.btn-primary{border-color:var(--yellow); color:var(--yellow);}
+.btn-primary:hover{background:var(--yellow); color:var(--board-dark);}
+.btn-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0;}
+
+/* ---------- Memory Match ---------- */
+.mm-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:440px; margin:0 auto;}
+.mm-card{
+  aspect-ratio:1; background:var(--board-light);
+  border:2px solid rgba(244,241,232,.2); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.7rem; cursor:pointer; user-select:none;
+  transition:background .15s, transform .15s;
+}
+.mm-card.flipped{background:rgba(244,241,232,.14); animation:flipPop .25s ease;}
+.mm-card.matched{background:rgba(242,214,117,.16); border-color:var(--yellow); opacity:.65; cursor:default;}
+@keyframes flipPop{ from{transform:scale(.85);} to{transform:scale(1);} }
+
+/* ---------- Simon ---------- */
+.simon-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:260px; margin:14px auto;}
+.simon-pad{height:110px; border-radius:16px; opacity:.5; cursor:pointer; transition:opacity .12s, transform .12s; border:none;}
+.simon-pad.lit{opacity:1; box-shadow:0 0 24px currentColor; transform:scale(1.04);}
+
+/* ---------- Number memory ---------- */
+.num-display{
+  font-family:var(--font-mono); font-size:2.6rem; letter-spacing:.35em;
+  color:var(--yellow); margin:34px 0 18px; min-height:1.4em;
+}
+#numseq-input{
+  font-family:var(--font-mono); font-size:1.2rem; text-align:center;
+  padding:10px 14px; border-radius:8px; border:2px solid rgba(244,241,232,.35);
+  background:rgba(0,0,0,.2); color:var(--chalk); width:220px; display:none;
+}
+
+/* ---------- Word recall / scramble shared ---------- */
+.word-grid{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:640px; margin:18px auto;}
+.word-chip{
+  padding:10px 17px; border:2px dashed rgba(244,241,232,.35); border-radius:10px;
+  cursor:pointer; font-size:.92rem; transition:background .12s, border-color .12s, transform .12s;
+}
+.word-chip.selected{background:var(--yellow); color:var(--board-dark); border-style:solid; border-color:var(--yellow); transform:scale(1.05);}
+.word-chip.locked{cursor:default; opacity:.75;}
+
+/* ---------- Pattern grid ---------- */
+.pattern-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:300px; margin:14px auto;}
+.pattern-tile{aspect-ratio:1; background:var(--board-light); border:2px solid rgba(244,241,232,.2); border-radius:12px; cursor:pointer; transition:background .12s, transform .12s;}
+.pattern-tile.lit{background:var(--yellow); transform:scale(1.05);}
+.pattern-tile.wrong{background:var(--coral);}
+
+/* ---------- 2048 ---------- */
+.g2048-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; background:var(--board-dark); padding:8px; border-radius:12px; max-width:360px; margin:0 auto;}
+.g2048-cell{
+  aspect-ratio:1; border-radius:6px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:700; font-size:1.25rem; color:var(--board-dark);
+  background:rgba(244,241,232,.06); color:var(--chalk); transition:background .15s, transform .12s;
+  animation:tilePop .18s ease;
+}
+@keyframes tilePop{ from{transform:scale(.92);} to{transform:scale(1);} }
+.dir-pad{display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:6px; justify-content:center; margin:18px auto 0;}
+.dir-pad button{grid-column:2;}
+.dir-pad button:nth-child(2){grid-column:1; grid-row:2;}
+.dir-pad button:nth-child(3){grid-column:3; grid-row:2;}
+.dir-pad button:nth-child(4){grid-column:2; grid-row:2;}
+
+/* ---------- Tic tac toe ---------- */
+.ttt-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:270px; margin:14px auto;}
+.ttt-cell{
+  aspect-ratio:1; background:var(--board-light); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2.4rem; font-family:var(--font-display); cursor:pointer; color:var(--chalk);
+  transition:background .15s;
+}
+.ttt-cell:hover{background:rgba(244,241,232,.12);}
+
+/* ---------- Whack-a-mole ---------- */
+.whack-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:340px; margin:14px auto;}
+.hole{aspect-ratio:1; background:var(--board-dark); border-radius:50%; position:relative; overflow:hidden; cursor:pointer; border:2px solid rgba(244,241,232,.15);}
+.hole .mole{
+  position:absolute; inset:8%; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:1.8rem;
+  transform:translateY(120%); transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+.hole.active .mole{transform:translateY(0);}
+
+/* ---------- Snake ---------- */
+#snake-canvas{background:var(--board-dark); border:3px solid rgba(244,241,232,.2); border-radius:8px; display:block; margin:0 auto;}
+
+/* ---------- Stroop ---------- */
+.stroop-word{font-family:var(--font-display); font-size:3.6rem; text-align:center; margin:26px 0 10px; min-height:1.3em;}
+.stroop-options{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+.stroop-btn{
+  padding:12px 20px; border-radius:10px; border:none;
+  font-family:var(--font-body); font-weight:700; cursor:pointer; color:#152922;
+  font-size:.85rem; transition:transform .1s;
+}
+.stroop-btn:active{transform:scale(.92);}
+
+/* ---------- Reaction time ---------- */
+.reaction-box{
+  max-width:420px; height:220px; margin:16px auto; border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:1.8rem; cursor:pointer;
+  transition:background .15s ease; user-select:none;
+}
+.reaction-box.idle{background:var(--board-light); color:var(--chalk);}
+.reaction-box.waiting{background:#8a3f36; color:var(--chalk);}
+.reaction-box.go{background:#4f9e5c; color:#fff;}
+
+/* ---------- Math blitz ---------- */
+.mb-question{font-family:var(--font-mono); font-size:2.2rem; color:var(--yellow); margin:26px 0 8px;}
+.mb-options{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px;}
+
+/* ---------- Rock paper scissors ---------- */
+.rps-arena{display:flex; align-items:center; justify-content:center; gap:36px; margin:24px 0;}
+.rps-slot{font-size:3.4rem;}
+.rps-vs{font-family:var(--font-display); font-size:1.6rem; color:var(--chalk-dim);}
+.rps-choices{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+.rps-choice-btn{font-size:2.2rem; padding:14px 20px; border-radius:14px; border:2px solid rgba(244,241,232,.3); background:rgba(244,241,232,.05); cursor:pointer; transition:transform .12s, background .12s;}
+.rps-choice-btn:hover{transform:scale(1.08); background:rgba(244,241,232,.12);}
+.rps-choice-btn:active{transform:scale(.94);}
+
+/* ---------- Quiz Zone ---------- */
+.qz-tabs{display:flex; gap:8px; justify-content:center; margin-bottom:20px; flex-wrap:wrap;}
+.qz-tab.active{background:var(--yellow); color:var(--board-dark); border-color:var(--yellow);}
+.qz-hint{color:var(--chalk-dim); font-size:.85rem; margin-bottom:14px;}
+.qz-topics{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px;}
+.qz-topic-chip{padding:10px 16px; border:2px dashed rgba(244,241,232,.35); border-radius:10px; cursor:pointer; font-size:.88rem; transition:background .12s, border-color .12s;}
+.qz-topic-chip.selected{background:var(--yellow); color:var(--board-dark); border-style:solid;}
+.qz-count-row{margin-bottom:6px; font-size:.85rem;}
+.qz-count-row select{font-family:var(--font-mono); padding:6px 10px; border-radius:6px; background:rgba(0,0,0,.2); color:var(--chalk); border:2px solid rgba(244,241,232,.3);}
+.qz-text-input{width:100%; max-width:520px; display:block; margin:0 auto 10px; padding:10px 14px; border-radius:8px; border:2px solid rgba(244,241,232,.3); background:rgba(0,0,0,.2); color:var(--chalk); font-family:var(--font-body);}
+.qz-question-form{max-width:520px; margin:0 auto 18px; text-align:left; background:rgba(244,241,232,.04); border:2px dashed rgba(244,241,232,.25); border-radius:12px; padding:16px;}
+.qz-option-row{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+.qz-opt-input{flex:1; padding:8px 10px; border-radius:6px; border:2px solid rgba(244,241,232,.25); background:rgba(0,0,0,.15); color:var(--chalk); font-family:var(--font-body);}
+.qz-draft-item{max-width:520px; margin:0 auto 8px; background:rgba(244,241,232,.05); border-radius:8px; padding:10px 14px; text-align:left; font-size:.85rem; display:flex; justify-content:space-between; gap:10px; align-items:center;}
+.qz-my-quiz{max-width:520px; margin:0 auto 12px; background:rgba(244,241,232,.05); border:2px dashed rgba(244,241,232,.25); border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;}
+.qz-question{font-family:var(--font-display); font-size:1.7rem; max-width:600px; margin:10px auto 20px; text-align:center;}
+.qz-player-options{display:flex; flex-direction:column; gap:10px; max-width:480px; margin:0 auto;}
+.qz-player-opt{padding:14px 18px; border-radius:10px; border:2px solid rgba(244,241,232,.3); background:rgba(244,241,232,.04); color:var(--chalk); text-align:left; cursor:pointer; font-family:var(--font-body); font-size:.95rem; transition:background .15s,border-color .15s, transform .1s;}
+.qz-player-opt:hover{transform:translateX(3px);}
+.qz-player-opt.correct{background:rgba(92,184,92,.35); border-color:#5cb85c;}
+.qz-player-opt.wrong{background:rgba(232,86,74,.35); border-color:#e8564a;}
+.qz-score-big{font-family:var(--font-display); font-size:3rem; color:var(--yellow); text-align:center; margin:10px 0 20px;}
+.qz-review-row{max-width:560px; margin:0 auto 10px; text-align:left; font-size:.85rem; background:rgba(244,241,232,.04); border-radius:8px; padding:10px 14px;}
+.qz-review-row.correct{border-left:4px solid #5cb85c;}
+.qz-review-row.wrong{border-left:4px solid #e8564a;}
+
+footer.site-foot{
+  text-align:center; padding:22px 20px 40px; font-family:var(--font-mono);
+  font-size:.7rem; letter-spacing:.05em; color:var(--chalk-dim); opacity:.75;
+}
+
+@media (max-width:480px){
+  header.site-head h1{font-size:3rem;}
+  .num-display{font-size:1.9rem; letter-spacing:.22em;}
+  .rps-arena{gap:18px;}
+}
+</style>
+</head>
+<body>
+
+<div id="confetti-layer"></div>
+
+<div id="name-gate">
+  <div class="gate-card">
+    <div class="gate-icon">✏️</div>
+    <h1>ProHub</h1>
+    <p>Who's playing? Enter your name so your high scores are saved just for you, even on a shared computer.</p>
+    <input type="text" id="name-input" placeholder="Your name" autocomplete="off" />
+    <div id="name-gate-msg" class="gate-msg"></div>
+    <button class="btn btn-primary" onclick="setProfileFromInput()">Let's go!</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+
+  <header class="site-head">
+    <h1>ProHub</h1>
+    <div class="tagline">Brain Gym for Students</div>
+    <div class="profile-bar">👤 Playing as <strong id="profile-name">Guest</strong> · <button class="btn" onclick="switchProfile()">Switch player</button></div>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <div class="home-grid" id="home-grid"></div>
+    </section>
+
+    <!-- MEMORY MATCH -->
+    <section id="view-memmatch" class="view game-view">
+      <div class="game-header">
+        <h2>🧩 Memory Match</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats">
+          <span class="stat-chip">Moves: <span id="mm-moves">0</span></span>
+          <span class="stat-chip">Time: <span id="mm-time">0:00</span></span>
+        </div>
+        <div class="mm-grid" id="mm-grid"></div>
+        <div class="msg" id="mm-msg"></div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="restart('memmatch')">New Game</button></div>
+      </div>
+    </section>
+
+    <!-- SIMON -->
+    <section id="view-simon" class="view game-view">
+      <div class="game-header">
+        <h2>🎵 Simon Says</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats"><span class="stat-chip">Level: <span id="simon-level">0</span></span></div>
+        <div class="simon-grid">
+          <button class="simon-pad" style="background:#5cb85c;color:#5cb85c" onclick="simonPadClick(0)"></button>
+          <button class="simon-pad" style="background:#e8564a;color:#e8564a" onclick="simonPadClick(1)"></button>
+          <button class="simon-pad" style="background:#f2d675;color:#f2d675" onclick="simonPadClick(2)"></button>
+          <button class="simon-pad" style="background:#4a90d9;color:#4a90d9" onclick="simonPadClick(3)"></button>
+        </div>
+        <div class="msg" id="simon-msg">Press Start to begin.</div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="simonStart()">Start</button></div>
+      </div>
+    </section>
+
+    <!-- NUMBER MEMORY -->
+    <section id="view-numseq" class="view game-view">
+      <div class="game-header">
+        <h2>🔢 Number Memory</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats"><span class="stat-chip">Level: <span id="numseq-level">1</span></span></div>
+        <div class="num-display" id="numseq-display">Press Start to begin.</div>
+        <input type="text" inputmode="numeric" id="numseq-input" placeholder="Type the digits" />
+        <div class="msg" id="numseq-msg"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="numSeqStart()">Start</button>
+          <button class="btn" onclick="numSeqSubmit()">Submit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORD RECALL -->
+    <section id="view-wordrecall" class="view game-view">
+      <div class="game-header">
+        <h2>📝 Word Recall</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="msg" id="wr-msg">Press Start to study 8 words.</div>
+        <div class="word-grid" id="wr-grid"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="wrStart()">Start</button>
+          <button class="btn" id="wr-submit" style="display:none" onclick="wrSubmit()">Submit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN GRID -->
+    <section id="view-pattern" class="view game-view">
+      <div class="game-header">
+        <h2>▦ Pattern Grid</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats"><span class="stat-chip">Level: <span id="pattern-level">0</span></span></div>
+        <div class="pattern-grid">
+          <div class="pattern-tile" onclick="patternTileClick(0)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(1)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(2)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(3)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(4)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(5)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(6)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(7)"></div>
+          <div class="pattern-tile" onclick="patternTileClick(8)"></div>
+        </div>
+        <div class="msg" id="pattern-msg">Press Start to begin.</div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="patternStart()">Start</button></div>
+      </div>
+    </section>
+
+    <!-- 2048 -->
+    <section id="view-g2048" class="view game-view">
+      <div class="game-header">
+        <h2>🔷 2048</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats"><span class="stat-chip">Score: <span id="g2048-score">0</span></span></div>
+        <div class="g2048-grid" id="g2048-grid"></div>
+        <div class="dir-pad">
+          <button class="btn" onclick="move2048('up')">▲</button>
+          <button class="btn" onclick="move2048('left')">◀</button>
+          <button class="btn" onclick="move2048('right')">▶</button>
+          <button class="btn" onclick="move2048('down')">▼</button>
+        </div>
+        <div class="msg" id="g2048-msg"></div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="restart('g2048')">New Game</button></div>
+      </div>
+    </section>
+
+    <!-- TIC TAC TOE -->
+    <section id="view-ttt" class="view game-view">
+      <div class="game-header">
+        <h2>⭕ Tic-Tac-Toe</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="ttt-grid" id="ttt-grid"></div>
+        <div class="msg" id="ttt-msg"></div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="restart('ttt')">New Game</button></div>
+      </div>
+    </section>
+
+    <!-- WHACK A MOLE -->
+    <section id="view-whack" class="view game-view">
+      <div class="game-header">
+        <h2>🐹 Whack-a-Mole</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats">
+          <span class="stat-chip">Score: <span id="whack-score">0</span></span>
+          <span class="stat-chip">Time: <span id="whack-time">30</span>s</span>
+        </div>
+        <div class="whack-grid" id="whack-grid">
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+          <div class="hole"><div class="mole">🐹</div></div>
+        </div>
+        <div class="msg" id="whack-msg">Press Start!</div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="whackStart()">Start</button></div>
+      </div>
+    </section>
+
+    <!-- SNAKE -->
+    <section id="view-snake" class="view game-view">
+      <div class="game-header">
+        <h2>🐍 Snake</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats"><span class="stat-chip">Score: <span id="snake-score">0</span></span></div>
+        <canvas id="snake-canvas" width="360" height="360"></canvas>
+        <div class="dir-pad">
+          <button class="btn" onclick="snakeSetDir('up')">▲</button>
+          <button class="btn" onclick="snakeSetDir('left')">◀</button>
+          <button class="btn" onclick="snakeSetDir('right')">▶</button>
+          <button class="btn" onclick="snakeSetDir('down')">▼</button>
+        </div>
+        <div class="msg" id="snake-msg">Use arrow keys or the pad to steer.</div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="restart('snake')">New Game</button></div>
+      </div>
+    </section>
+
+    <!-- STROOP -->
+    <section id="view-stroop" class="view game-view">
+      <div class="game-header">
+        <h2>🌈 Color Focus</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats">
+          <span class="stat-chip">Score: <span id="stroop-score">0</span></span>
+          <span class="stat-chip">Time: <span id="stroop-time">30</span>s</span>
+        </div>
+        <div class="stroop-word" id="stroop-word"></div>
+        <div class="stroop-options" id="stroop-options"></div>
+        <div class="msg" id="stroop-msg">Press Start! Click the INK color, not the word.</div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="stroopStart()">Start</button></div>
+      </div>
+    </section>
+
+    <!-- REACTION TIME -->
+    <section id="view-reaction" class="view game-view">
+      <div class="game-header">
+        <h2>⚡ Reaction Time</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats"><span class="stat-chip">Average: <span id="reaction-avg">--</span></span></div>
+        <div class="reaction-box idle" id="reaction-box" onclick="reactionBoxClick()">Click Start to begin</div>
+        <div class="msg" id="reaction-msg"></div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="reactionStart()">Start</button></div>
+      </div>
+    </section>
+
+    <!-- MATH BLITZ -->
+    <section id="view-mathblitz" class="view game-view">
+      <div class="game-header">
+        <h2>➗ Math Blitz</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats">
+          <span class="stat-chip">Score: <span id="mb-score">0</span></span>
+          <span class="stat-chip">Time: <span id="mb-time">60</span>s</span>
+        </div>
+        <div class="mb-question" id="mb-question">Press Start!</div>
+        <div class="mb-options" id="mb-options"></div>
+        <div class="msg" id="mb-msg"></div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="mathBlitzStart()">Start</button></div>
+      </div>
+    </section>
+
+    <!-- WORD SCRAMBLE -->
+    <section id="view-scramble" class="view game-view">
+      <div class="game-header">
+        <h2>🔤 Word Scramble</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats">
+          <span class="stat-chip">Score: <span id="sc-score">0</span></span>
+          <span class="stat-chip">Time: <span id="sc-time">60</span>s</span>
+        </div>
+        <div class="num-display" id="sc-word" style="letter-spacing:.15em; font-size:2.1rem;">Press Start!</div>
+        <input type="text" id="sc-input" placeholder="Type the word" style="display:none; font-family:var(--font-body); font-size:1.1rem; text-align:center; padding:10px 14px; border-radius:8px; border:2px solid rgba(244,241,232,.35); background:rgba(0,0,0,.2); color:var(--chalk); width:240px;" />
+        <div class="msg" id="sc-msg"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="scrambleStart()">Start</button>
+          <button class="btn" onclick="scrambleSubmit()">Submit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROCK PAPER SCISSORS -->
+    <section id="view-rps" class="view game-view">
+      <div class="game-header">
+        <h2>✊ Rock Paper Scissors</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="stats">
+          <span class="stat-chip">Wins: <span id="rps-wins">0</span></span>
+          <span class="stat-chip">Losses: <span id="rps-losses">0</span></span>
+          <span class="stat-chip">Draws: <span id="rps-draws">0</span></span>
+        </div>
+        <div class="rps-arena">
+          <div class="rps-slot" id="rps-you">❔</div>
+          <div class="rps-vs">VS</div>
+          <div class="rps-slot" id="rps-cpu">❔</div>
+        </div>
+        <div class="msg" id="rps-msg">Make your move!</div>
+        <div class="rps-choices">
+          <button class="rps-choice-btn" onclick="rpsPlay('rock')">✊</button>
+          <button class="rps-choice-btn" onclick="rpsPlay('paper')">✋</button>
+          <button class="rps-choice-btn" onclick="rpsPlay('scissors')">✌️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ ZONE -->
+    <section id="view-quizzone" class="view game-view">
+      <div class="game-header">
+        <h2>📋 Quiz Zone</h2>
+        <button class="btn" onclick="goHome()">← Back</button>
+      </div>
+      <div class="game-body">
+        <div class="qz-tabs" id="qz-tabs">
+          <button class="btn qz-tab" data-tab="topic" onclick="showQuizZoneTab('topic')">Topic Quiz</button>
+          <button class="btn qz-tab" data-tab="myquizzes" onclick="showQuizZoneTab('myquizzes')">My Quizzes</button>
+          <button class="btn qz-tab" data-tab="create" onclick="showQuizZoneTab('create')">Create Quiz</button>
+        </div>
+
+        <div id="qz-topic" class="qz-panel">
+          <p class="qz-hint">Pick one or more topics and how many questions you want.</p>
+          <div class="qz-topics" id="qz-topic-list"></div>
+          <div class="qz-count-row">
+            <label>Questions: </label>
+            <select id="qz-count">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="15">15</option>
+            </select>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="startTopicQuiz()">Start Quiz</button></div>
+          <div class="msg" id="qz-topic-msg"></div>
+        </div>
+
+        <div id="qz-myquizzes" class="qz-panel" style="display:none">
+          <div id="qz-my-list"></div>
+        </div>
+
+        <div id="qz-create" class="qz-panel" style="display:none">
+          <input type="text" id="qz-new-title" class="qz-text-input" placeholder="Quiz title" />
+          <div class="qz-question-form">
+            <input type="text" id="qz-q-text" class="qz-text-input" placeholder="Question text" />
+            <div class="qz-option-row"><input type="radio" name="qz-correct" value="0" checked><input type="text" class="qz-opt-input" placeholder="Option A"></div>
+            <div class="qz-option-row"><input type="radio" name="qz-correct" value="1"><input type="text" class="qz-opt-input" placeholder="Option B"></div>
+            <div class="qz-option-row"><input type="radio" name="qz-correct" value="2"><input type="text" class="qz-opt-input" placeholder="Option C"></div>
+            <div class="qz-option-row"><input type="radio" name="qz-correct" value="3"><input type="text" class="qz-opt-input" placeholder="Option D"></div>
+            <div class="btn-row"><button class="btn" onclick="addQuizQuestion()">+ Add Question</button></div>
+          </div>
+          <div id="qz-draft-list"></div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="saveCustomQuiz()">Save Quiz</button></div>
+          <div class="msg" id="qz-create-msg"></div>
+        </div>
+
+        <div id="qz-player" class="qz-panel" style="display:none">
+          <div class="stats">
+            <span class="stat-chip" id="qz-player-progress">Question 1 of 10</span>
+            <span class="stat-chip">Score: <span id="qz-player-score">0</span></span>
+          </div>
+          <div class="qz-question" id="qz-player-question"></div>
+          <div class="qz-player-options" id="qz-player-options"></div>
+          <div class="btn-row"><button class="btn btn-primary" id="qz-next-btn" style="display:none" onclick="nextQuizQuestion()">Next</button></div>
+        </div>
+
+        <div id="qz-results" class="qz-panel" style="display:none">
+          <div class="qz-score-big" id="qz-results-score"></div>
+          <div id="qz-review-list"></div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="showQuizZoneTab('topic')">Back to Quiz Zone</button></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-foot">PROHUB BRAIN GYM · 15 GAMES &amp; ACTIVITIES · FREE FOR EVERYONE · SCORES SAVED ON THIS DEVICE</footer>
+</div>
+
+<script>
+/* ============================================================
+   HELPERS
+============================================================ */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+function formatTime(s){
+  const m = Math.floor(s/60);
+  const sec = String(s%60).padStart(2,'0');
+  return `${m}:${sec}`;
+}
+function celebrate(){
+  const layer = document.getElementById('confetti-layer');
+  const emojis = ['🎉','⭐','✨','🏆','🎊'];
+  for(let i=0;i<18;i++){
+    const span = document.createElement('span');
+    span.className = 'confetti-piece';
+    span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    span.style.left = Math.random()*100+'vw';
+    span.style.animationDelay = (Math.random()*0.3)+'s';
+    span.style.fontSize = (1+Math.random()*1.2)+'rem';
+    layer.appendChild(span);
+    setTimeout(()=>span.remove(), 1600);
+  }
+}
+
+/* ============================================================
+   HOME GRID
+============================================================ */
+const GAMES = [
+  {id:'memmatch',  icon:'🧩', title:'Memory Match',   desc:'Flip cards and find every pair before your moves add up.', bestKey:'best_memmatch',  fmt:v=>v!=null?`Best: ${v} moves`:'Best: --'},
+  {id:'simon',     icon:'🎵', title:'Simon Says',     desc:'Watch the pattern light up, then repeat it back from memory.', bestKey:'best_simon',     fmt:v=>v!=null?`Best: Level ${v}`:'Best: --'},
+  {id:'numseq',    icon:'🔢', title:'Number Memory',  desc:'Memorize a growing string of digits and type it back.', bestKey:'best_numseq',    fmt:v=>v!=null?`Best: ${v} digits`:'Best: --'},
+  {id:'wordrecall',icon:'📝', title:'Word Recall',    desc:'Study a word list, then pick out every word you saw.', bestKey:'best_wordrecall',fmt:v=>v!=null?`Best: ${v}/8`:'Best: --'},
+  {id:'pattern',   icon:'▦',  title:'Pattern Grid',   desc:'Remember the glowing tiles and tap them back in order.', bestKey:'best_pattern',   fmt:v=>v!=null?`Best: Level ${v}`:'Best: --'},
+  {id:'g2048',     icon:'🔷', title:'2048',           desc:'Slide and merge tiles to reach the magic number.', bestKey:'best_2048',      fmt:v=>v!=null?`Best: ${v}`:'Best: --'},
+  {id:'ttt',       icon:'⭕', title:'Tic-Tac-Toe',    desc:'Outsmart the classroom computer in a battle of X and O.', bestKey:'best_ttt',       fmt:v=>v!=null?`Wins: ${v}`:'Wins: 0'},
+  {id:'whack',     icon:'🐹', title:'Whack-a-Mole',   desc:'Quick hands, quick eyes — tag the moles before they duck.', bestKey:'best_whack',     fmt:v=>v!=null?`Best: ${v}`:'Best: --'},
+  {id:'snake',     icon:'🐍', title:'Snake',          desc:'Guide the chalk snake and keep track of your own tail.', bestKey:'best_snake',     fmt:v=>v!=null?`Best: ${v}`:'Best: --'},
+  {id:'stroop',    icon:'🌈', title:'Color Focus',    desc:'Name the ink color, not the word — a real focus workout.', bestKey:'best_stroop',    fmt:v=>v!=null?`Best: ${v}`:'Best: --'},
+  {id:'reaction',  icon:'⚡', title:'Reaction Time',  desc:'How fast are your reflexes? Click the instant it turns green.', bestKey:'best_reaction', fmt:v=>v!=null?`Best: ${v} ms`:'Best: --'},
+  {id:'mathblitz', icon:'➗', title:'Math Blitz',     desc:'Solve as many quick sums as you can before time runs out.', bestKey:'best_mathblitz', fmt:v=>v!=null?`Best: ${v} correct`:'Best: --'},
+  {id:'scramble',  icon:'🔤', title:'Word Scramble',  desc:'Unscramble the letters to spell the word before time runs out.', bestKey:'best_scramble', fmt:v=>v!=null?`Best: ${v} words`:'Best: --'},
+  {id:'rps',       icon:'✊', title:'Rock Paper Scissors', desc:'Best the computer round after round.', bestKey:'best_rps', fmt:v=>v!=null?`Best: ${v} wins`:'Best: --'},
+  {id:'quizzone',  icon:'📋', title:'Quiz Zone',      desc:'Take a topic quiz, or build and play your own.', bestKey:'quiz_completed_count', fmt:v=>v!=null?`Taken: ${v}`:'Taken: 0'},
+];
+
+function renderHome(){
+  const grid = document.getElementById('home-grid');
+  grid.innerHTML = GAMES.map((g,i) => `
+    <div class="card" style="animation-delay:${i*0.045}s" onclick="openGame('${g.id}')">
+      <span class="best" id="best-${g.id}">--</span>
+      <div class="icon">${g.icon}</div>
+      <h3>${g.title}</h3>
+      <p>${g.desc}</p>
+    </div>
+  `).join('');
+  refreshBestScores();
+}
+function refreshBestScores(){
+  GAMES.forEach(g=>{
+    const raw = localStorage.getItem(pkey(g.bestKey));
+    const el = document.getElementById('best-'+g.id);
+    if(el) el.textContent = g.fmt(raw!=null ? Number(raw) : null);
+  });
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+let activeGameId = null;
+let cleanupFn = null;
+
+const INIT = {
+  memmatch: initMemMatch,
+  simon: initSimon,
+  numseq: initNumSeq,
+  wordrecall: initWordRecall,
+  pattern: initPattern,
+  g2048: initG2048,
+  ttt: initTTT,
+  whack: initWhack,
+  snake: initSnake,
+  stroop: initStroop,
+  reaction: initReaction,
+  mathblitz: initMathBlitz,
+  scramble: initScramble,
+  rps: initRPS,
+  quizzone: initQuizZone
+};
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el = document.getElementById('view-'+id);
+  void el.offsetWidth;
+  el.classList.add('active');
+}
+function openGame(id){
+  if(cleanupFn){ cleanupFn(); cleanupFn = null; }
+  showView(id);
+  activeGameId = id;
+  INIT[id]();
+}
+function goHome(){
+  if(cleanupFn){ cleanupFn(); cleanupFn = null; }
+  activeGameId = null;
+  showView('home');
+  refreshBestScores();
+}
+function restart(id){
+  if(cleanupFn){ cleanupFn(); cleanupFn = null; }
+  INIT[id]();
+}
+
+document.addEventListener('keydown', e=>{
+  if(activeGameId === 'g2048'){
+    const map = {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+    if(map[e.key]){ e.preventDefault(); move2048(map[e.key]); }
+  } else if(activeGameId === 'snake'){
+    const map = {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+    if(map[e.key]){ e.preventDefault(); snakeSetDir(map[e.key]); }
+  }
+});
+
+/* ============================================================
+   1. MEMORY MATCH
+============================================================ */
+let mm = {};
+function initMemMatch(){
+  const symbols = ['📚','🧠','🎯','⭐','🍎','🎲','🎵','🔬'];
+  const deck = shuffle([...symbols, ...symbols]);
+  mm = {first:null, second:null, lock:false, moves:0, matched:0, seconds:0, timer:null};
+  document.getElementById('mm-grid').innerHTML = deck.map((s,i)=>`<div class="mm-card" data-i="${i}" data-symbol="${s}"></div>`).join('');
+  document.getElementById('mm-moves').textContent = '0';
+  document.getElementById('mm-time').textContent = '0:00';
+  document.getElementById('mm-msg').textContent = '';
+  mm.timer = setInterval(()=>{ mm.seconds++; document.getElementById('mm-time').textContent = formatTime(mm.seconds); }, 1000);
+  cleanupFn = ()=>{ clearInterval(mm.timer); };
+}
+document.getElementById('mm-grid').addEventListener('click', e=>{
+  const cell = e.target.closest('.mm-card');
+  if(!cell || activeGameId !== 'memmatch') return;
+  if(mm.lock || cell.classList.contains('flipped') || cell.classList.contains('matched')) return;
+  cell.classList.add('flipped');
+  cell.textContent = cell.dataset.symbol;
+  if(!mm.first){ mm.first = cell; return; }
+  mm.second = cell;
+  mm.lock = true;
+  mm.moves++;
+  document.getElementById('mm-moves').textContent = mm.moves;
+  if(mm.first.dataset.symbol === mm.second.dataset.symbol){
+    mm.first.classList.add('matched'); mm.second.classList.add('matched');
+    mm.matched++;
+    mm.first = null; mm.second = null; mm.lock = false;
+    if(mm.matched === 8){
+      clearInterval(mm.timer);
+      const best = localStorage.getItem(pkey('best_memmatch'));
+      if(best === null || mm.moves < Number(best)) localStorage.setItem(pkey('best_memmatch'), mm.moves);
+      document.getElementById('mm-msg').textContent = `🎉 Solved in ${mm.moves} moves and ${formatTime(mm.seconds)}!`;
+      celebrate();
+    }
+  } else {
+    setTimeout(()=>{
+      mm.first.classList.remove('flipped'); mm.first.textContent = '';
+      mm.second.classList.remove('flipped'); mm.second.textContent = '';
+      mm.first = null; mm.second = null; mm.lock = false;
+    }, 700);
+  }
+});
+
+/* ============================================================
+   2. SIMON SAYS
+============================================================ */
+let simon = {seq:[], step:0, level:0, playing:false, timeouts:[]};
+function initSimon(){
+  simon = {seq:[], step:0, level:0, playing:false, timeouts:[]};
+  document.getElementById('simon-level').textContent = '0';
+  document.getElementById('simon-msg').textContent = 'Press Start to begin.';
+  document.querySelectorAll('.simon-pad').forEach(p=>p.classList.remove('lit'));
+  cleanupFn = ()=>{ simon.timeouts.forEach(clearTimeout); };
+}
+function simonStart(){
+  if(simon.playing) return;
+  simon.seq = []; simon.level = 0;
+  nextSimonRound();
+}
+function nextSimonRound(){
+  simon.step = 0;
+  simon.level++;
+  document.getElementById('simon-level').textContent = simon.level;
+  simon.seq.push(Math.floor(Math.random()*4));
+  simon.playing = false;
+  document.getElementById('simon-msg').textContent = 'Watch closely...';
+  playSimonSeq();
+}
+function playSimonSeq(){
+  const pads = document.querySelectorAll('.simon-pad');
+  simon.seq.forEach((padIdx,i)=>{
+    const t1 = setTimeout(()=>{ pads[padIdx].classList.add('lit'); }, i*700);
+    const t2 = setTimeout(()=>{ pads[padIdx].classList.remove('lit'); }, i*700+400);
+    simon.timeouts.push(t1,t2);
+  });
+  const tEnd = setTimeout(()=>{ simon.playing = true; document.getElementById('simon-msg').textContent = 'Your turn!'; }, simon.seq.length*700);
+  simon.timeouts.push(tEnd);
+}
+function simonPadClick(idx){
+  if(!simon.playing || activeGameId !== 'simon') return;
+  const pads = document.querySelectorAll('.simon-pad');
+  pads[idx].classList.add('lit');
+  setTimeout(()=>pads[idx].classList.remove('lit'), 200);
+  if(idx === simon.seq[simon.step]){
+    simon.step++;
+    if(simon.step === simon.seq.length){
+      simon.playing = false;
+      document.getElementById('simon-msg').textContent = '✅ Nice! Next round...';
+      const t = setTimeout(nextSimonRound, 900);
+      simon.timeouts.push(t);
+    }
+  } else {
+    simon.playing = false;
+    const finalLevel = simon.level - 1;
+    const best = localStorage.getItem(pkey('best_simon'));
+    if(best === null || finalLevel > Number(best)) localStorage.setItem(pkey('best_simon'), finalLevel);
+    document.getElementById('simon-msg').textContent = `❌ Game over — reached level ${finalLevel}. Press Start to retry.`;
+  }
+}
+
+/* ============================================================
+   3. NUMBER MEMORY
+============================================================ */
+let numMem = {level:1, sequence:'', timeouts:[]};
+function initNumSeq(){
+  numMem = {level:1, sequence:'', timeouts:[]};
+  document.getElementById('numseq-level').textContent = '1';
+  document.getElementById('numseq-msg').textContent = '';
+  document.getElementById('numseq-input').value = '';
+  document.getElementById('numseq-input').style.display = 'none';
+  document.getElementById('numseq-display').textContent = 'Press Start to begin.';
+  cleanupFn = ()=>{ numMem.timeouts.forEach(clearTimeout); };
+}
+function numSeqStart(){
+  numMem.level = 1;
+  numSeqRound();
+}
+function numSeqRound(){
+  const len = numMem.level + 2;
+  let seq = '';
+  for(let i=0;i<len;i++) seq += Math.floor(Math.random()*10);
+  numMem.sequence = seq;
+  document.getElementById('numseq-display').textContent = seq.split('').join(' ');
+  document.getElementById('numseq-input').style.display = 'none';
+  document.getElementById('numseq-msg').textContent = 'Memorize it!';
+  const showTime = 1000 + len*700;
+  const t = setTimeout(()=>{
+    document.getElementById('numseq-display').textContent = '? ? ? ?';
+    const input = document.getElementById('numseq-input');
+    input.style.display = 'inline-block';
+    input.value = '';
+    input.focus();
+    document.getElementById('numseq-msg').textContent = 'Type what you saw.';
+  }, showTime);
+  numMem.timeouts.push(t);
+}
+function numSeqSubmit(){
+  if(!numMem.sequence) return;
+  const val = document.getElementById('numseq-input').value.trim();
+  if(val === numMem.sequence){
+    numMem.level++;
+    document.getElementById('numseq-level').textContent = numMem.level;
+    document.getElementById('numseq-msg').textContent = '✅ Correct! Next round...';
+    const t = setTimeout(numSeqRound, 900);
+    numMem.timeouts.push(t);
+  } else {
+    const bestDigits = Math.max(numMem.sequence.length - 1, 0);
+    const best = localStorage.getItem(pkey('best_numseq'));
+    if(best === null || bestDigits > Number(best)) localStorage.setItem(pkey('best_numseq'), bestDigits);
+    document.getElementById('numseq-msg').textContent = `❌ It was ${numMem.sequence}. You remembered up to ${bestDigits} digits. Press Start to retry.`;
+    document.getElementById('numseq-input').style.display = 'none';
+    numMem.sequence = '';
+  }
+}
+document.getElementById('numseq-input').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') numSeqSubmit();
+});
+
+/* ============================================================
+   4. WORD RECALL
+============================================================ */
+const WORD_BANK = ['apple','river','pencil','cloud','guitar','ocean','castle','rocket','forest','ladder','window','purple','turtle','magnet','garden','bridge','pillow','yellow','planet','circle','wallet','engine','island','cotton','pepper','silver','mirror','tunnel','basket','ribbon'];
+let wr = {studySet:[], selected:new Set(), phase:'idle', timeouts:[]};
+function initWordRecall(){
+  wr = {studySet:[], selected:new Set(), phase:'idle', timeouts:[]};
+  document.getElementById('wr-msg').textContent = 'Press Start to study 8 words.';
+  document.getElementById('wr-grid').innerHTML = '';
+  document.getElementById('wr-submit').style.display = 'none';
+  cleanupFn = ()=>{ wr.timeouts.forEach(clearTimeout); };
+}
+function wrStart(){
+  const shuffled = shuffle([...WORD_BANK]);
+  wr.studySet = shuffled.slice(0,8);
+  wr.phase = 'study';
+  document.getElementById('wr-grid').innerHTML = wr.studySet.map(w=>`<div class="word-chip locked">${w}</div>`).join('');
+  document.getElementById('wr-msg').textContent = 'Memorize these 8 words...';
+  document.getElementById('wr-submit').style.display = 'none';
+  const t = setTimeout(wrRecallPhase, 8000);
+  wr.timeouts.push(t);
+}
+function wrRecallPhase(){
+  wr.phase = 'recall';
+  wr.selected = new Set();
+  const distractors = shuffle(WORD_BANK.filter(w=>!wr.studySet.includes(w))).slice(0,8);
+  const options = shuffle([...wr.studySet, ...distractors]);
+  document.getElementById('wr-grid').innerHTML = options.map(w=>`<div class="word-chip" data-word="${w}">${w}</div>`).join('');
+  document.getElementById('wr-msg').textContent = 'Click every word you saw, then submit.';
+  document.getElementById('wr-submit').style.display = 'inline-block';
+}
+document.getElementById('wr-grid').addEventListener('click', e=>{
+  const chip = e.target.closest('.word-chip');
+  if(!chip || wr.phase !== 'recall' || activeGameId !== 'wordrecall') return;
+  const w = chip.dataset.word;
+  if(wr.selected.has(w)){ wr.selected.delete(w); chip.classList.remove('selected'); }
+  else { wr.selected.add(w); chip.classList.add('selected'); }
+});
+function wrSubmit(){
+  if(wr.phase !== 'recall') return;
+  let score = 0;
+  wr.selected.forEach(w=>{ if(wr.studySet.includes(w)) score++; else score--; });
+  score = Math.max(0, score);
+  const best = localStorage.getItem(pkey('best_wordrecall'));
+  if(best === null || score > Number(best)) localStorage.setItem(pkey('best_wordrecall'), score);
+  document.getElementById('wr-msg').textContent = `You scored ${score} / 8. Press Start to try again.`;
+  document.querySelectorAll('.word-chip').forEach(c=>c.classList.add('locked'));
+  wr.phase = 'done';
+  if(score === 8) celebrate();
+}
+
+/* ============================================================
+   5. PATTERN GRID
+============================================================ */
+let pg = {seq:[], step:0, level:0, playing:false, timeouts:[]};
+function initPattern(){
+  pg = {seq:[], step:0, level:0, playing:false, timeouts:[]};
+  document.getElementById('pattern-level').textContent = '0';
+  document.getElementById('pattern-msg').textContent = 'Press Start to begin.';
+  document.querySelectorAll('.pattern-tile').forEach(t=>t.classList.remove('lit','wrong'));
+  cleanupFn = ()=>{ pg.timeouts.forEach(clearTimeout); };
+}
+function patternStart(){ pg.seq = []; pg.level = 0; nextPatternRound(); }
+function nextPatternRound(){
+  pg.step = 0; pg.level++; pg.playing = false;
+  document.getElementById('pattern-level').textContent = pg.level;
+  pg.seq.push(Math.floor(Math.random()*9));
+  document.getElementById('pattern-msg').textContent = 'Watch...';
+  playPatternSeq();
+}
+function playPatternSeq(){
+  const tiles = document.querySelectorAll('.pattern-tile');
+  pg.seq.forEach((idx,i)=>{
+    const t1 = setTimeout(()=>{ tiles[idx].classList.add('lit'); }, i*600);
+    const t2 = setTimeout(()=>{ tiles[idx].classList.remove('lit'); }, i*600+350);
+    pg.timeouts.push(t1,t2);
+  });
+  const tEnd = setTimeout(()=>{ pg.playing = true; document.getElementById('pattern-msg').textContent = 'Your turn!'; }, pg.seq.length*600);
+  pg.timeouts.push(tEnd);
+}
+function patternTileClick(idx){
+  if(!pg.playing || activeGameId !== 'pattern') return;
+  const tile = document.querySelectorAll('.pattern-tile')[idx];
+  if(idx === pg.seq[pg.step]){
+    tile.classList.add('lit'); setTimeout(()=>tile.classList.remove('lit'), 200);
+    pg.step++;
+    if(pg.step === pg.seq.length){
+      pg.playing = false;
+      document.getElementById('pattern-msg').textContent = '✅ Great! Next round...';
+      const t = setTimeout(nextPatternRound, 900);
+      pg.timeouts.push(t);
+    }
+  } else {
+    tile.classList.add('wrong'); setTimeout(()=>tile.classList.remove('wrong'), 300);
+    pg.playing = false;
+    const finalLevel = pg.level - 1;
+    const best = localStorage.getItem(pkey('best_pattern'));
+    if(best === null || finalLevel > Number(best)) localStorage.setItem(pkey('best_pattern'), finalLevel);
+    document.getElementById('pattern-msg').textContent = `❌ Game over — reached level ${finalLevel}. Press Start to retry.`;
+  }
+}
+
+/* ============================================================
+   6. 2048
+============================================================ */
+let g2048 = {grid:[], score:0, won:false};
+const TILE_COLORS = {0:'rgba(244,241,232,.06)',2:'#3c3a32',4:'#4a4738',8:'#e8825f',16:'#e0704a',32:'#d65f3a',64:'#c94f2c',128:'#f2d675',256:'#f0cc55',512:'#eec235',1024:'#e8b515',2048:'#8fcada',4096:'#6fb3c9'};
+function initG2048(){
+  g2048 = {grid:Array.from({length:4},()=>Array(4).fill(0)), score:0, won:false};
+  spawn2048(); spawn2048();
+  render2048();
+  document.getElementById('g2048-msg').textContent = '';
+  cleanupFn = null;
+}
+function spawn2048(){
+  const empties = [];
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++) if(g2048.grid[r][c] === 0) empties.push([r,c]);
+  if(empties.length === 0) return;
+  const [r,c] = empties[Math.floor(Math.random()*empties.length)];
+  g2048.grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+}
+function render2048(){
+  document.getElementById('g2048-grid').innerHTML = g2048.grid.flat().map(v=>{
+    const bg = TILE_COLORS[v] || '#6fb3c9';
+    return `<div class="g2048-cell" style="background:${bg}">${v || ''}</div>`;
+  }).join('');
+  document.getElementById('g2048-score').textContent = g2048.score;
+  const best = localStorage.getItem(pkey('best_2048'));
+  if(best === null || g2048.score > Number(best)) localStorage.setItem(pkey('best_2048'), g2048.score);
+}
+function transpose(g){ return g[0].map((_,c)=>g.map(row=>row[c])); }
+function reverseRows(g){ return g.map(row=>[...row].reverse()); }
+function combineRow(row){
+  let arr = row.filter(v=>v !== 0);
+  for(let i=0;i<arr.length-1;i++){
+    if(arr[i] === arr[i+1]){
+      arr[i] *= 2;
+      g2048.score += arr[i];
+      arr[i+1] = 0;
+    }
+  }
+  arr = arr.filter(v=>v !== 0);
+  while(arr.length < 4) arr.push(0);
+  return arr;
+}
+function move2048(dir){
+  if(activeGameId !== 'g2048') return;
+  let g = g2048.grid.map(r=>[...r]);
+  if(dir === 'left'){
+    g = g.map(row=>combineRow(row));
+  } else if(dir === 'right'){
+    g = reverseRows(g).map(row=>combineRow(row));
+    g = reverseRows(g);
+  } else if(dir === 'up'){
+    g = transpose(g).map(row=>combineRow(row));
+    g = transpose(g);
+  } else if(dir === 'down'){
+    g = transpose(g);
+    g = reverseRows(g).map(row=>combineRow(row));
+    g = reverseRows(g);
+    g = transpose(g);
+  }
+  const moved = JSON.stringify(g) !== JSON.stringify(g2048.grid);
+  if(moved){
+    g2048.grid = g;
+    spawn2048();
+    render2048();
+    checkGameOver2048();
+  }
+}
+function checkGameOver2048(){
+  const g = g2048.grid;
+  if(!g2048.won && g.flat().includes(2048)){
+    g2048.won = true;
+    document.getElementById('g2048-msg').textContent = '🎉 You reached 2048! Keep going for a higher score.';
+    celebrate();
+    return;
+  }
+  const hasEmpty = g.some(row=>row.some(v=>v === 0));
+  if(hasEmpty) return;
+  for(let r=0;r<4;r++){
+    for(let c=0;c<4;c++){
+      if(c<3 && g[r][c] === g[r][c+1]) return;
+      if(r<3 && g[r][c] === g[r+1][c]) return;
+    }
+  }
+  document.getElementById('g2048-msg').textContent = `Game over! Final score: ${g2048.score}. Press New Game to retry.`;
+}
+
+/* ============================================================
+   7. TIC-TAC-TOE
+============================================================ */
+let ttt = {board:Array(9).fill(null), over:false};
+function initTTT(){
+  ttt = {board:Array(9).fill(null), over:false};
+  renderTTT();
+  document.getElementById('ttt-msg').textContent = 'Your move (X).';
+  cleanupFn = null;
+}
+function renderTTT(){
+  document.getElementById('ttt-grid').innerHTML = ttt.board.map((v,i)=>`<div class="ttt-cell" data-i="${i}">${v || ''}</div>`).join('');
+}
+document.getElementById('ttt-grid').addEventListener('click', e=>{
+  const cell = e.target.closest('.ttt-cell');
+  if(!cell || activeGameId !== 'ttt' || ttt.over) return;
+  const i = Number(cell.dataset.i);
+  if(ttt.board[i]) return;
+  ttt.board[i] = 'X';
+  renderTTT();
+  if(checkTTTOver()) return;
+  document.getElementById('ttt-msg').textContent = "Computer's move...";
+  setTimeout(()=>{
+    const move = bestTTTMove(ttt.board);
+    if(move != null){ ttt.board[move] = 'O'; renderTTT(); }
+    if(!checkTTTOver()) document.getElementById('ttt-msg').textContent = 'Your move (X).';
+  }, 400);
+});
+function getTTTWinner(b){
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const [a,b1,c] of lines){
+    if(b[a] && b[a] === b[b1] && b[a] === b[c]) return b[a];
+  }
+  if(b.every(v=>v)) return 'draw';
+  return null;
+}
+function checkTTTOver(){
+  const w = getTTTWinner(ttt.board);
+  if(w){
+    ttt.over = true;
+    if(w === 'X'){
+      const wins = (Number(localStorage.getItem(pkey('best_ttt'))) || 0) + 1;
+      localStorage.setItem(pkey('best_ttt'), wins);
+      document.getElementById('ttt-msg').textContent = '🎉 You win!';
+      celebrate();
+    } else if(w === 'O'){
+      document.getElementById('ttt-msg').textContent = '🤖 Computer wins!';
+    } else {
+      document.getElementById('ttt-msg').textContent = "It's a draw!";
+    }
+    return true;
+  }
+  return false;
+}
+function bestTTTMove(board){
+  let bestScore = -Infinity, move = null;
+  for(let i=0;i<9;i++){
+    if(!board[i]){
+      board[i] = 'O';
+      const score = minimaxTTT(board, 0, false);
+      board[i] = null;
+      if(score > bestScore){ bestScore = score; move = i; }
+    }
+  }
+  return move;
+}
+function minimaxTTT(board, depth, isMax){
+  const w = getTTTWinner(board);
+  if(w === 'O') return 10 - depth;
+  if(w === 'X') return depth - 10;
+  if(w === 'draw') return 0;
+  if(isMax){
+    let best = -Infinity;
+    for(let i=0;i<9;i++){
+      if(!board[i]){ board[i]='O'; best = Math.max(best, minimaxTTT(board, depth+1, false)); board[i]=null; }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for(let i=0;i<9;i++){
+      if(!board[i]){ board[i]='X'; best = Math.min(best, minimaxTTT(board, depth+1, true)); board[i]=null; }
+    }
+    return best;
+  }
+}
+
+/* ============================================================
+   8. WHACK-A-MOLE
+============================================================ */
+let whack = {score:0, timeLeft:30, spawnInterval:null, timerInterval:null};
+function initWhack(){
+  whack = {score:0, timeLeft:30, spawnInterval:null, timerInterval:null};
+  document.getElementById('whack-score').textContent = '0';
+  document.getElementById('whack-time').textContent = '30';
+  document.getElementById('whack-msg').textContent = 'Press Start!';
+  document.querySelectorAll('.hole').forEach(h=>h.classList.remove('active'));
+  cleanupFn = ()=>{ clearInterval(whack.spawnInterval); clearInterval(whack.timerInterval); };
+}
+function whackStart(){
+  clearInterval(whack.spawnInterval); clearInterval(whack.timerInterval);
+  whack.score = 0; whack.timeLeft = 30;
+  document.getElementById('whack-score').textContent = '0';
+  document.getElementById('whack-time').textContent = '30';
+  document.getElementById('whack-msg').textContent = 'Go!';
+  whack.spawnInterval = setInterval(popMole, 700);
+  whack.timerInterval = setInterval(()=>{
+    whack.timeLeft--;
+    document.getElementById('whack-time').textContent = whack.timeLeft;
+    if(whack.timeLeft <= 0){
+      clearInterval(whack.spawnInterval); clearInterval(whack.timerInterval);
+      document.querySelectorAll('.hole').forEach(h=>h.classList.remove('active'));
+      const best = localStorage.getItem(pkey('best_whack'));
+      if(best === null || whack.score > Number(best)) localStorage.setItem(pkey('best_whack'), whack.score);
+      document.getElementById('whack-msg').textContent = `Time's up! Final score: ${whack.score}.`;
+    }
+  }, 1000);
+}
+function popMole(){
+  document.querySelectorAll('.hole').forEach(h=>h.classList.remove('active'));
+  const holes = document.querySelectorAll('.hole');
+  const idx = Math.floor(Math.random()*holes.length);
+  holes[idx].classList.add('active');
+}
+document.getElementById('whack-grid').addEventListener('click', e=>{
+  const hole = e.target.closest('.hole');
+  if(!hole || activeGameId !== 'whack') return;
+  if(hole.classList.contains('active')){
+    hole.classList.remove('active');
+    whack.score++;
+    document.getElementById('whack-score').textContent = whack.score;
+  }
+});
+
+/* ============================================================
+   9. SNAKE
+============================================================ */
+let snake = {};
+function initSnake(){
+  snake = {body:[[5,10],[4,10],[3,10]], dir:'right', nextDir:'right', food:null, score:0, loop:null, cell:18, cols:20, rows:20, over:false};
+  placeSnakeFood();
+  document.getElementById('snake-score').textContent = '0';
+  document.getElementById('snake-msg').textContent = 'Use arrow keys or the pad to steer.';
+  drawSnake();
+  clearInterval(snake.loop);
+  snake.loop = setInterval(stepSnake, 130);
+  cleanupFn = ()=>{ clearInterval(snake.loop); };
+}
+function placeSnakeFood(){
+  let pos;
+  do {
+    pos = [Math.floor(Math.random()*snake.cols), Math.floor(Math.random()*snake.rows)];
+  } while(snake.body.some(s=>s[0]===pos[0] && s[1]===pos[1]));
+  snake.food = pos;
+}
+function snakeSetDir(d){
+  if(activeGameId !== 'snake') return;
+  const opp = {left:'right',right:'left',up:'down',down:'up'};
+  if(opp[d] === snake.dir) return;
+  snake.nextDir = d;
+}
+function stepSnake(){
+  if(snake.over) return;
+  snake.dir = snake.nextDir;
+  const [hx,hy] = snake.body[0];
+  let x = hx, y = hy;
+  if(snake.dir === 'right') x++;
+  else if(snake.dir === 'left') x--;
+  else if(snake.dir === 'up') y--;
+  else if(snake.dir === 'down') y++;
+  if(x<0 || y<0 || x>=snake.cols || y>=snake.rows || snake.body.some(s=>s[0]===x && s[1]===y)){
+    snake.over = true;
+    clearInterval(snake.loop);
+    const best = localStorage.getItem(pkey('best_snake'));
+    if(best === null || snake.score > Number(best)){ localStorage.setItem(pkey('best_snake'), snake.score); if(snake.score>0) celebrate(); }
+    document.getElementById('snake-msg').textContent = `Game over! Score: ${snake.score}. Press New Game to retry.`;
+    return;
+  }
+  snake.body.unshift([x,y]);
+  if(x === snake.food[0] && y === snake.food[1]){
+    snake.score++;
+    document.getElementById('snake-score').textContent = snake.score;
+    placeSnakeFood();
+  } else {
+    snake.body.pop();
+  }
+  drawSnake();
+}
+function drawSnake(){
+  const canvas = document.getElementById('snake-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#152922';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#f2d675';
+  ctx.fillRect(snake.food[0]*snake.cell, snake.food[1]*snake.cell, snake.cell-2, snake.cell-2);
+  snake.body.forEach((seg,i)=>{
+    ctx.fillStyle = i === 0 ? '#f4f1e8' : '#8fcada';
+    ctx.fillRect(seg[0]*snake.cell, seg[1]*snake.cell, snake.cell-2, snake.cell-2);
+  });
+}
+
+/* ============================================================
+   10. COLOR FOCUS (Stroop)
+============================================================ */
+const STROOP_WORDS = ['RED','GREEN','BLUE','YELLOW','PURPLE'];
+const STROOP_COLORS = {RED:'#e8564a', GREEN:'#5cb85c', BLUE:'#4a90d9', YELLOW:'#f2d675', PURPLE:'#b07cc6'};
+let stroop = {score:0, timeLeft:30, timerInterval:null, currentColor:null};
+function initStroop(){
+  stroop = {score:0, timeLeft:30, timerInterval:null, currentColor:null};
+  document.getElementById('stroop-score').textContent = '0';
+  document.getElementById('stroop-time').textContent = '30';
+  document.getElementById('stroop-msg').textContent = 'Press Start! Click the INK color, not the word.';
+  document.getElementById('stroop-word').textContent = '';
+  document.getElementById('stroop-options').innerHTML = STROOP_WORDS.map(w=>`<button class="stroop-btn" style="background:${STROOP_COLORS[w]}" onclick="stroopAnswer('${w}')">${w}</button>`).join('');
+  cleanupFn = ()=>{ clearInterval(stroop.timerInterval); };
+}
+function stroopStart(){
+  clearInterval(stroop.timerInterval);
+  stroop.score = 0; stroop.timeLeft = 30;
+  document.getElementById('stroop-score').textContent = '0';
+  document.getElementById('stroop-time').textContent = '30';
+  stroop.timerInterval = setInterval(()=>{
+    stroop.timeLeft--;
+    document.getElementById('stroop-time').textContent = stroop.timeLeft;
+    if(stroop.timeLeft <= 0){
+      clearInterval(stroop.timerInterval);
+      document.getElementById('stroop-word').textContent = '';
+      const best = localStorage.getItem(pkey('best_stroop'));
+      if(best === null || stroop.score > Number(best)) localStorage.setItem(pkey('best_stroop'), stroop.score);
+      document.getElementById('stroop-msg').textContent = `Time's up! Final score: ${stroop.score}.`;
+    }
+  }, 1000);
+  nextStroopRound();
+}
+function nextStroopRound(){
+  if(stroop.timeLeft <= 0) return;
+  const word = STROOP_WORDS[Math.floor(Math.random()*STROOP_WORDS.length)];
+  const color = STROOP_WORDS[Math.floor(Math.random()*STROOP_WORDS.length)];
+  const el = document.getElementById('stroop-word');
+  el.textContent = word;
+  el.style.color = STROOP_COLORS[color];
+  stroop.currentColor = color;
+  document.getElementById('stroop-msg').textContent = 'Click the INK color!';
+}
+function stroopAnswer(w){
+  if(activeGameId !== 'stroop' || stroop.timeLeft <= 0) return;
+  if(w === stroop.currentColor){
+    stroop.score++;
+    document.getElementById('stroop-score').textContent = stroop.score;
+    document.getElementById('stroop-msg').textContent = '✅ Correct!';
+  } else {
+    document.getElementById('stroop-msg').textContent = '❌ Not quite — try the next one.';
+  }
+  nextStroopRound();
+}
+
+/* ============================================================
+   11. REACTION TIME
+============================================================ */
+let reaction = {state:'idle', timeout:null, goTime:0, attempts:[]};
+function initReaction(){
+  reaction = {state:'idle', timeout:null, goTime:0, attempts:[]};
+  const box = document.getElementById('reaction-box');
+  box.className = 'reaction-box idle';
+  box.textContent = 'Click Start to begin';
+  document.getElementById('reaction-msg').textContent = '';
+  document.getElementById('reaction-avg').textContent = '--';
+  cleanupFn = ()=>{ clearTimeout(reaction.timeout); };
+}
+function reactionStart(){
+  reaction.attempts = [];
+  reactionRound();
+}
+function reactionRound(){
+  const box = document.getElementById('reaction-box');
+  reaction.state = 'waiting';
+  box.className = 'reaction-box waiting';
+  box.textContent = 'Wait for green...';
+  document.getElementById('reaction-msg').textContent = '';
+  const delay = 1000 + Math.random()*2500;
+  reaction.timeout = setTimeout(()=>{
+    reaction.state = 'go';
+    reaction.goTime = Date.now();
+    box.className = 'reaction-box go';
+    box.textContent = 'CLICK NOW!';
+  }, delay);
+}
+function reactionBoxClick(){
+  if(activeGameId !== 'reaction') return;
+  const box = document.getElementById('reaction-box');
+  if(reaction.state === 'idle') return;
+  if(reaction.state === 'waiting'){
+    clearTimeout(reaction.timeout);
+    reaction.state = 'idle';
+    box.className = 'reaction-box idle';
+    box.textContent = 'Too soon! Click Start to try again.';
+    return;
+  }
+  if(reaction.state === 'go'){
+    const rt = Date.now() - reaction.goTime;
+    reaction.attempts.push(rt);
+    box.className = 'reaction-box idle';
+    box.textContent = `${rt} ms`;
+    reaction.state = 'idle';
+    if(reaction.attempts.length < 5){
+      document.getElementById('reaction-msg').textContent = `Attempt ${reaction.attempts.length} of 5 — get ready...`;
+      setTimeout(reactionRound, 900);
+    } else {
+      const avg = Math.round(reaction.attempts.reduce((a,b)=>a+b,0)/reaction.attempts.length);
+      document.getElementById('reaction-avg').textContent = avg+' ms';
+      const best = localStorage.getItem(pkey('best_reaction'));
+      if(best === null || avg < Number(best)) localStorage.setItem(pkey('best_reaction'), avg);
+      document.getElementById('reaction-msg').textContent = `Done! Average over 5 tries: ${avg} ms.`;
+    }
+  }
+}
+
+/* ============================================================
+   12. MATH BLITZ
+============================================================ */
+let mathBlitz = {score:0, timeLeft:60, timerInterval:null, current:null};
+function initMathBlitz(){
+  mathBlitz = {score:0, timeLeft:60, timerInterval:null, current:null};
+  document.getElementById('mb-score').textContent = '0';
+  document.getElementById('mb-time').textContent = '60';
+  document.getElementById('mb-question').textContent = 'Press Start!';
+  document.getElementById('mb-options').innerHTML = '';
+  document.getElementById('mb-msg').textContent = '';
+  cleanupFn = ()=>{ clearInterval(mathBlitz.timerInterval); };
+}
+function mathBlitzStart(){
+  clearInterval(mathBlitz.timerInterval);
+  mathBlitz.score = 0; mathBlitz.timeLeft = 60;
+  document.getElementById('mb-score').textContent = '0';
+  document.getElementById('mb-time').textContent = '60';
+  document.getElementById('mb-msg').textContent = '';
+  mathBlitz.timerInterval = setInterval(()=>{
+    mathBlitz.timeLeft--;
+    document.getElementById('mb-time').textContent = mathBlitz.timeLeft;
+    if(mathBlitz.timeLeft <= 0){
+      clearInterval(mathBlitz.timerInterval);
+      document.getElementById('mb-question').textContent = "Time's up!";
+      document.getElementById('mb-options').innerHTML = '';
+      const best = localStorage.getItem(pkey('best_mathblitz'));
+      if(best === null || mathBlitz.score > Number(best)) localStorage.setItem(pkey('best_mathblitz'), mathBlitz.score);
+      document.getElementById('mb-msg').textContent = `Final score: ${mathBlitz.score} correct.`;
+    }
+  }, 1000);
+  nextMathProblem();
+}
+function nextMathProblem(){
+  if(mathBlitz.timeLeft <= 0) return;
+  const ops = ['+','-','×'];
+  const op = ops[Math.floor(Math.random()*ops.length)];
+  let a,b,answer;
+  if(op === '+'){ a = Math.floor(Math.random()*50)+1; b = Math.floor(Math.random()*50)+1; answer = a+b; }
+  else if(op === '-'){ a = Math.floor(Math.random()*50)+25; b = Math.floor(Math.random()*25)+1; answer = a-b; }
+  else { a = Math.floor(Math.random()*12)+1; b = Math.floor(Math.random()*12)+1; answer = a*b; }
+  mathBlitz.current = {a,b,op,answer};
+  document.getElementById('mb-question').textContent = `${a} ${op} ${b} = ?`;
+  const options = new Set([answer]);
+  while(options.size < 4){
+    const offset = Math.floor(Math.random()*10) - 5;
+    const fake = answer + offset;
+    if(fake !== answer) options.add(fake);
+  }
+  const arr = shuffle([...options]);
+  document.getElementById('mb-options').innerHTML = arr.map(o=>`<button class="btn" onclick="mathBlitzAnswer(${o})">${o}</button>`).join('');
+}
+function mathBlitzAnswer(val){
+  if(activeGameId !== 'mathblitz' || mathBlitz.timeLeft <= 0) return;
+  if(val === mathBlitz.current.answer){
+    mathBlitz.score++;
+    document.getElementById('mb-score').textContent = mathBlitz.score;
+  }
+  nextMathProblem();
+}
+
+/* ============================================================
+   13. WORD SCRAMBLE
+============================================================ */
+let scramble = {score:0, timeLeft:60, timerInterval:null, answer:''};
+function initScramble(){
+  scramble = {score:0, timeLeft:60, timerInterval:null, answer:''};
+  document.getElementById('sc-score').textContent = '0';
+  document.getElementById('sc-time').textContent = '60';
+  document.getElementById('sc-word').textContent = 'Press Start!';
+  document.getElementById('sc-input').value = '';
+  document.getElementById('sc-input').style.display = 'none';
+  document.getElementById('sc-msg').textContent = '';
+  cleanupFn = ()=>{ clearInterval(scramble.timerInterval); };
+}
+function scrambleWord(w){
+  let arr = w.split('');
+  let tries = 0;
+  do { shuffle(arr); tries++; } while(arr.join('') === w && w.length > 1 && tries < 10);
+  return arr.join('');
+}
+function scrambleStart(){
+  clearInterval(scramble.timerInterval);
+  scramble.score = 0; scramble.timeLeft = 60;
+  document.getElementById('sc-score').textContent = '0';
+  document.getElementById('sc-time').textContent = '60';
+  document.getElementById('sc-input').style.display = 'inline-block';
+  document.getElementById('sc-msg').textContent = '';
+  scramble.timerInterval = setInterval(()=>{
+    scramble.timeLeft--;
+    document.getElementById('sc-time').textContent = scramble.timeLeft;
+    if(scramble.timeLeft <= 0){
+      clearInterval(scramble.timerInterval);
+      document.getElementById('sc-word').textContent = "Time's up!";
+      document.getElementById('sc-input').style.display = 'none';
+      const best = localStorage.getItem(pkey('best_scramble'));
+      if(best === null || scramble.score > Number(best)) localStorage.setItem(pkey('best_scramble'), scramble.score);
+      document.getElementById('sc-msg').textContent = `Final score: ${scramble.score} words.`;
+    }
+  }, 1000);
+  nextScrambleWord();
+}
+function nextScrambleWord(){
+  if(scramble.timeLeft <= 0) return;
+  const word = WORD_BANK[Math.floor(Math.random()*WORD_BANK.length)];
+  scramble.answer = word;
+  document.getElementById('sc-word').textContent = scrambleWord(word).toUpperCase();
+  const input = document.getElementById('sc-input');
+  input.value = '';
+  input.focus();
+  document.getElementById('sc-msg').textContent = 'Unscramble the word!';
+}
+function scrambleSubmit(){
+  if(scramble.timeLeft <= 0 || !scramble.answer) return;
+  const val = document.getElementById('sc-input').value.trim().toLowerCase();
+  if(val === scramble.answer){
+    scramble.score++;
+    document.getElementById('sc-score').textContent = scramble.score;
+    document.getElementById('sc-msg').textContent = '✅ Correct!';
+    nextScrambleWord();
+  } else {
+    document.getElementById('sc-msg').textContent = '❌ Try again!';
+  }
+}
+document.getElementById('sc-input').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') scrambleSubmit();
+});
+
+/* ============================================================
+   14. ROCK PAPER SCISSORS
+============================================================ */
+let rps = {wins:0, losses:0, draws:0};
+const RPS_EMOJI = {rock:'✊', paper:'✋', scissors:'✌️'};
+function initRPS(){
+  rps = {wins:0, losses:0, draws:0};
+  document.getElementById('rps-wins').textContent = '0';
+  document.getElementById('rps-losses').textContent = '0';
+  document.getElementById('rps-draws').textContent = '0';
+  document.getElementById('rps-msg').textContent = 'Make your move!';
+  document.getElementById('rps-you').textContent = '❔';
+  document.getElementById('rps-cpu').textContent = '❔';
+  cleanupFn = null;
+}
+function rpsPlay(choice){
+  if(activeGameId !== 'rps') return;
+  const options = ['rock','paper','scissors'];
+  const cpu = options[Math.floor(Math.random()*3)];
+  document.getElementById('rps-you').textContent = RPS_EMOJI[choice];
+  document.getElementById('rps-cpu').textContent = RPS_EMOJI[cpu];
+  let result;
+  if(choice === cpu) result = 'draw';
+  else if((choice==='rock'&&cpu==='scissors') || (choice==='paper'&&cpu==='rock') || (choice==='scissors'&&cpu==='paper')) result = 'win';
+  else result = 'lose';
+  if(result === 'win'){ rps.wins++; document.getElementById('rps-msg').textContent = '🎉 You win this round!'; }
+  else if(result === 'lose'){ rps.losses++; document.getElementById('rps-msg').textContent = '🤖 Computer wins this round!'; }
+  else { rps.draws++; document.getElementById('rps-msg').textContent = "🤝 It's a draw!"; }
+  document.getElementById('rps-wins').textContent = rps.wins;
+  document.getElementById('rps-losses').textContent = rps.losses;
+  document.getElementById('rps-draws').textContent = rps.draws;
+  const best = localStorage.getItem(pkey('best_rps'));
+  if(best === null || rps.wins > Number(best)) localStorage.setItem(pkey('best_rps'), rps.wins);
+}
+
+/* ============================================================
+   15. QUIZ ZONE
+============================================================ */
+const TOPIC_QUESTIONS = {
+  Math:[
+    {q:'What is 7 × 8?', options:['54','56','58','64'], correct:1},
+    {q:'What is the square root of 144?', options:['10','11','12','14'], correct:2},
+    {q:'What is 15% of 200?', options:['20','25','30','35'], correct:2},
+    {q:'Which of these numbers is prime?', options:['21','29','33','45'], correct:1},
+    {q:'What is π (pi) rounded to two decimal places?', options:['3.12','3.14','3.16','3.18'], correct:1},
+    {q:'What is 9 squared?', options:['72','81','90','99'], correct:1},
+    {q:'How many degrees are in a right angle?', options:['45','90','180','360'], correct:1},
+    {q:'What is 100 divided by 4?', options:['20','25','30','40'], correct:1},
+    {q:'What comes next: 2, 4, 8, 16, __?', options:['18','24','30','32'], correct:3},
+    {q:'What is the perimeter of a square with side length 5?', options:['10','15','20','25'], correct:2},
+    {q:'What is 3/4 written as a decimal?', options:['0.34','0.75','0.43','0.57'], correct:1},
+    {q:'What is the sum of the angles in a triangle?', options:['90°','180°','270°','360°'], correct:1}
+  ],
+  Science:[
+    {q:'What planet is known as the Red Planet?', options:['Venus','Mars','Jupiter','Saturn'], correct:1},
+    {q:'What gas do plants absorb for photosynthesis?', options:['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'], correct:2},
+    {q:"What is water's chemical formula?", options:['H2O','CO2','O2','NaCl'], correct:0},
+    {q:'How many bones are in the adult human body?', options:['186','206','226','246'], correct:1},
+    {q:'What is the powerhouse of the cell?', options:['Nucleus','Ribosome','Mitochondria','Golgi apparatus'], correct:2},
+    {q:'What force pulls objects toward the Earth?', options:['Magnetism','Friction','Gravity','Tension'], correct:2},
+    {q:"What is water's boiling point at sea level in Celsius?", options:['90°','95°','100°','110°'], correct:2},
+    {q:'Which planet is closest to the Sun?', options:['Earth','Venus','Mercury','Mars'], correct:2},
+    {q:'What organ pumps blood through the body?', options:['Lungs','Liver','Heart','Kidney'], correct:2},
+    {q:"What is the human body's largest organ?", options:['Liver','Skin','Brain','Heart'], correct:1},
+    {q:"Which gas makes up most of Earth's atmosphere?", options:['Oxygen','Carbon dioxide','Nitrogen','Helium'], correct:2},
+    {q:'What do we call animals that only eat plants?', options:['Carnivores','Herbivores','Omnivores','Predators'], correct:1}
+  ],
+  History:[
+    {q:'Who was the first President of the United States?', options:['Thomas Jefferson','George Washington','Abraham Lincoln','John Adams'], correct:1},
+    {q:'In which year did World War II end?', options:['1943','1945','1947','1950'], correct:1},
+    {q:'Which ancient civilization built the pyramids of Giza?', options:['Romans','Greeks','Egyptians','Persians'], correct:2},
+    {q:'Who wrote the Declaration of Independence?', options:['Benjamin Franklin','Thomas Jefferson','George Washington','James Madison'], correct:1},
+    {q:'The Great Wall is located in which country?', options:['India','China','Japan','Mongolia'], correct:1},
+    {q:'Julius Caesar ruled which empire?', options:['Greek Empire','Roman Empire','Persian Empire','Ottoman Empire'], correct:1},
+    {q:'In what year did the Titanic sink?', options:['1905','1912','1918','1923'], correct:1},
+    {q:'Who was known as the "Maid of Orléans"?', options:['Marie Antoinette','Joan of Arc','Queen Elizabeth I','Cleopatra'], correct:1},
+    {q:'Which country gifted the Statue of Liberty to the United States?', options:['Spain','France','United Kingdom','Italy'], correct:1},
+    {q:'The Cold War was mainly between the United States and which country?', options:['China','Germany','Soviet Union','Japan'], correct:2},
+    {q:'Who was the first person to walk on the Moon?', options:['Buzz Aldrin','Neil Armstrong','Yuri Gagarin','John Glenn'], correct:1},
+    {q:'Which document did King John sign in 1215?', options:['Magna Carta','Bill of Rights','Treaty of Versailles','Constitution'], correct:0}
+  ],
+  Geography:[
+    {q:'What is the largest continent by area?', options:['Africa','Asia','Europe','North America'], correct:1},
+    {q:'Which river is traditionally called the longest in the world?', options:['Amazon','Nile','Yangtze','Mississippi'], correct:1},
+    {q:'What is the capital of Japan?', options:['Seoul','Beijing','Tokyo','Bangkok'], correct:2},
+    {q:'Which is the largest hot desert in the world?', options:['Sahara','Gobi','Kalahari','Atacama'], correct:0},
+    {q:'Mount Everest is located in which mountain range?', options:['Andes','Rockies','Himalayas','Alps'], correct:2},
+    {q:'What is the smallest country in the world by area?', options:['Monaco','Vatican City','San Marino','Liechtenstein'], correct:1},
+    {q:'Which ocean is the largest?', options:['Atlantic','Indian','Arctic','Pacific'], correct:3},
+    {q:'What is the capital of Australia?', options:['Sydney','Melbourne','Canberra','Perth'], correct:2},
+    {q:'Which country is known as the "Land of the Rising Sun"?', options:['China','Japan','South Korea','Thailand'], correct:1},
+    {q:'The Sahara Desert is located on which continent?', options:['Asia','Africa','Australia','South America'], correct:1},
+    {q:'What is the longest mountain range in the world?', options:['Himalayas','Rockies','Andes','Alps'], correct:2},
+    {q:'Which country is shaped like a boot?', options:['Spain','Italy','Greece','Portugal'], correct:1}
+  ],
+  English:[
+    {q:'What is a synonym for "happy"?', options:['Sad','Joyful','Angry','Tired'], correct:1},
+    {q:'What is the plural of "child"?', options:['Childs','Childes','Children','Childrens'], correct:2},
+    {q:'Which word is an antonym of "brave"?', options:['Bold','Fearless','Cowardly','Strong'], correct:2},
+    {q:'Identify the noun: "The dog ran quickly."', options:['ran','quickly','dog','the'], correct:2},
+    {q:'What punctuation mark ends a question?', options:['Period','Comma','Question mark','Exclamation mark'], correct:2},
+    {q:'What is the past tense of "go"?', options:['Goed','Gone','Went','Going'], correct:2},
+    {q:'Which word means the same as "enormous"?', options:['Tiny','Huge','Quick','Quiet'], correct:1},
+    {q:'What type of word describes a noun?', options:['Verb','Adjective','Adverb','Pronoun'], correct:1},
+    {q:'What is the opposite of "ancient"?', options:['Old','Modern','Historic','Antique'], correct:1},
+    {q:'Which sentence is grammatically correct?', options:["She don't like it","She doesn't likes it","She doesn't like it","She not like it"], correct:2},
+    {q:'What do we call two words that sound alike but mean different things?', options:['Synonym','Antonym','Homophone','Adjective'], correct:2},
+    {q:'Which spelling is correct?', options:['Recieve','Receive','Receeve','Receve'], correct:1}
+  ]
+};
+
+let qzSelectedTopics = new Set(['Math']);
+let quizDraft = [];
+let quizPlayer = {questions:[], index:0, score:0, answers:[], answered:false};
+
+function initQuizZone(){
+  cleanupFn = null;
+  renderQuizTopicList();
+  renderMyQuizzesList();
+  showQuizZoneTab('topic');
+}
+function renderQuizTopicList(){
+  const topics = Object.keys(TOPIC_QUESTIONS);
+  document.getElementById('qz-topic-list').innerHTML = topics.map(t=>`<div class="qz-topic-chip ${qzSelectedTopics.has(t)?'selected':''}" onclick="toggleQuizTopic('${t}')">${t}</div>`).join('');
+}
+function toggleQuizTopic(t){
+  if(qzSelectedTopics.has(t)) qzSelectedTopics.delete(t); else qzSelectedTopics.add(t);
+  renderQuizTopicList();
+}
+function showQuizZoneTab(tab){
+  document.querySelectorAll('.qz-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('qz-tabs').style.display = (tab === 'player' || tab === 'results') ? 'none' : 'flex';
+  ['topic','myquizzes','create','player','results'].forEach(id=>{
+    document.getElementById('qz-'+id).style.display = (id === tab) ? 'block' : 'none';
+  });
+  if(tab === 'myquizzes') renderMyQuizzesList();
+  if(tab === 'topic'){ document.getElementById('qz-topic-msg').textContent=''; }
+}
+function addQuizQuestion(){
+  const qText = document.getElementById('qz-q-text').value.trim();
+  const opts = [...document.querySelectorAll('.qz-opt-input')].map(i=>i.value.trim());
+  const correctRadio = document.querySelector('input[name="qz-correct"]:checked');
+  const correct = Number(correctRadio.value);
+  if(!qText || opts.some(o=>!o)){
+    document.getElementById('qz-create-msg').textContent = 'Fill in the question and all 4 options.';
+    return;
+  }
+  quizDraft.push({q:qText, options:opts, correct});
+  document.getElementById('qz-q-text').value = '';
+  document.querySelectorAll('.qz-opt-input').forEach(i=>i.value = '');
+  document.querySelector('input[name="qz-correct"][value="0"]').checked = true;
+  document.getElementById('qz-create-msg').textContent = '';
+  renderQuizDraft();
+}
+function renderQuizDraft(){
+  document.getElementById('qz-draft-list').innerHTML = quizDraft.map((q,i)=>`
+    <div class="qz-draft-item"><span>${i+1}. ${q.q}</span><button class="btn" onclick="removeQuizDraft(${i})">Remove</button></div>
+  `).join('');
+}
+function removeQuizDraft(i){ quizDraft.splice(i,1); renderQuizDraft(); }
+function saveCustomQuiz(){
+  const title = document.getElementById('qz-new-title').value.trim();
+  if(!title){ document.getElementById('qz-create-msg').textContent = 'Give your quiz a title.'; return; }
+  if(quizDraft.length === 0){ document.getElementById('qz-create-msg').textContent = 'Add at least one question first.'; return; }
+  const quizzes = JSON.parse(localStorage.getItem(pkey('custom_quizzes')) || '[]');
+  quizzes.push({id:Date.now(), title, questions:quizDraft});
+  localStorage.setItem(pkey('custom_quizzes'), JSON.stringify(quizzes));
+  quizDraft = [];
+  renderQuizDraft();
+  document.getElementById('qz-new-title').value = '';
+  document.getElementById('qz-create-msg').textContent = `Saved "${title}"! Find it under My Quizzes.`;
+}
+function renderMyQuizzesList(){
+  const quizzes = JSON.parse(localStorage.getItem(pkey('custom_quizzes')) || '[]');
+  const list = document.getElementById('qz-my-list');
+  if(quizzes.length === 0){
+    list.innerHTML = '<p class="qz-hint">No custom quizzes yet — create one in the Create Quiz tab.</p>';
+    return;
+  }
+  list.innerHTML = quizzes.map(q=>`
+    <div class="qz-my-quiz">
+      <span>${q.title} <span class="stat-chip">${q.questions.length} Qs</span></span>
+      <span>
+        <button class="btn btn-primary" onclick="takeCustomQuiz(${q.id})">Take</button>
+        <button class="btn" onclick="deleteCustomQuiz(${q.id})">Delete</button>
+      </span>
+    </div>
+  `).join('');
+}
+function deleteCustomQuiz(id){
+  let quizzes = JSON.parse(localStorage.getItem(pkey('custom_quizzes')) || '[]');
+  quizzes = quizzes.filter(q=>q.id !== id);
+  localStorage.setItem(pkey('custom_quizzes'), JSON.stringify(quizzes));
+  renderMyQuizzesList();
+}
+function takeCustomQuiz(id){
+  const quizzes = JSON.parse(localStorage.getItem(pkey('custom_quizzes')) || '[]');
+  const quiz = quizzes.find(q=>q.id === id);
+  if(!quiz) return;
+  startQuizPlayer(quiz.questions);
+}
+function startTopicQuiz(){
+  if(qzSelectedTopics.size === 0){
+    document.getElementById('qz-topic-msg').textContent = 'Pick at least one topic first.';
+    return;
+  }
+  let pool = [];
+  qzSelectedTopics.forEach(t=>{ pool = pool.concat(TOPIC_QUESTIONS[t]); });
+  pool = shuffle([...pool]);
+  const count = Math.min(Number(document.getElementById('qz-count').value), pool.length);
+  startQuizPlayer(pool.slice(0,count));
+}
+function startQuizPlayer(questions){
+  quizPlayer = {questions:shuffle([...questions]), index:0, score:0, answers:[], answered:false};
+  showQuizZoneTab('player');
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  const q = quizPlayer.questions[quizPlayer.index];
+  document.getElementById('qz-player-progress').textContent = `Question ${quizPlayer.index+1} of ${quizPlayer.questions.length}`;
+  document.getElementById('qz-player-score').textContent = quizPlayer.score;
+  document.getElementById('qz-player-question').textContent = q.q;
+  quizPlayer.answered = false;
+  document.getElementById('qz-next-btn').style.display = 'none';
+  document.getElementById('qz-player-options').innerHTML = q.options.map((opt,i)=>`<button class="qz-player-opt" onclick="selectQuizAnswer(${i})">${opt}</button>`).join('');
+}
+function selectQuizAnswer(i){
+  if(quizPlayer.answered) return;
+  quizPlayer.answered = true;
+  const q = quizPlayer.questions[quizPlayer.index];
+  const buttons = document.querySelectorAll('.qz-player-opt');
+  buttons[q.correct].classList.add('correct');
+  if(i !== q.correct) buttons[i].classList.add('wrong');
+  if(i === q.correct) quizPlayer.score++;
+  quizPlayer.answers.push({q:q.q, options:q.options, selected:i, correct:q.correct});
+  document.getElementById('qz-player-score').textContent = quizPlayer.score;
+  document.getElementById('qz-next-btn').textContent = (quizPlayer.index === quizPlayer.questions.length-1) ? 'Finish' : 'Next';
+  document.getElementById('qz-next-btn').style.display = 'inline-block';
+}
+function nextQuizQuestion(){
+  quizPlayer.index++;
+  if(quizPlayer.index < quizPlayer.questions.length){
+    renderQuizQuestion();
+  } else {
+    showQuizResults();
+  }
+}
+function showQuizResults(){
+  showQuizZoneTab('results');
+  const total = quizPlayer.questions.length;
+  const pct = total ? Math.round((quizPlayer.score/total)*100) : 0;
+  document.getElementById('qz-results-score').textContent = `${quizPlayer.score} / ${total} (${pct}%)`;
+  document.getElementById('qz-review-list').innerHTML = quizPlayer.answers.map(a=>{
+    const ok = a.selected === a.correct;
+    return `<div class="qz-review-row ${ok?'correct':'wrong'}">
+      <strong>${a.q}</strong><br>
+      Your answer: ${a.options[a.selected]} ${ok?'✅':'❌'}
+      ${ok ? '' : `<br>Correct answer: ${a.options[a.correct]}`}
+    </div>`;
+  }).join('');
+  const count = (Number(localStorage.getItem(pkey('quiz_completed_count'))) || 0) + 1;
+  localStorage.setItem(pkey('quiz_completed_count'), count);
+  if(pct === 100) celebrate();
+}
+
+/* ============================================================
+   PROFILES — keep each player's scores separate on a shared device
+============================================================ */
+function getProfile(){ return localStorage.getItem('prohub_profile'); }
+function pkey(base){ return base + '__' + (getProfile() || 'guest'); }
+
+function ensureProfile(){
+  const existing = getProfile();
+  if(existing){
+    document.getElementById('name-gate').style.display = 'none';
+    document.getElementById('app').hidden = false;
+    updateProfileBar();
+    renderHome();
+  } else {
+    document.getElementById('name-gate').style.display = 'flex';
+    document.getElementById('app').hidden = true;
+    document.getElementById('name-input').focus();
+  }
+}
+function setProfileFromInput(){
+  const val = document.getElementById('name-input').value.trim();
+  if(!val){
+    document.getElementById('name-gate-msg').textContent = 'Type your name to continue.';
+    return;
+  }
+  localStorage.setItem('prohub_profile', val);
+  ensureProfile();
+}
+function switchProfile(){
+  if(cleanupFn){ cleanupFn(); cleanupFn = null; }
+  activeGameId = null;
+  localStorage.removeItem('prohub_profile');
+  document.getElementById('name-input').value = '';
+  document.getElementById('name-gate-msg').textContent = '';
+  ensureProfile();
+}
+function updateProfileBar(){
+  const bar = document.getElementById('profile-name');
+  if(bar) bar.textContent = getProfile() || 'Guest';
+}
+document.getElementById('name-input').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') setProfileFromInput();
+});
+
+/* ============================================================
+   INIT ON LOAD
+============================================================ */
+ensureProfile();
+</script>
+</body>
+</html>
